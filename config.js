@@ -1,0 +1,30 @@
+// =====================================================================
+//  CONFIGURACIÓN DEL CALENDARIO — este es el único archivo que editas
+// =====================================================================
+//  Mientras SUPABASE_URL esté vacío, la página funciona en "modo demo"
+//  (contenido de ejemplo guardado solo en tu navegador).
+//  Cuando pegues tus datos de Supabase, pasa a funcionar de verdad.
+// =====================================================================
+
+window.ADVIENTO_CONFIG = {
+  // Supabase → botón "Connect" de tu proyecto → Project URL
+  SUPABASE_URL: "",
+
+  // Supabase → botón "Connect" o Settings → API Keys → Publishable key
+  // (empieza por sb_publishable_; en proyectos viejos sirve la "anon" key).
+  // Es pública por diseño: la protegen las reglas del SQL.
+  // NUNCA pongas aquí la llave secreta (sb_secret_ o service_role).
+  SUPABASE_PUBLISHABLE_KEY: "",
+
+  // Nombre del bucket de Storage (debe coincidir con el SQL)
+  BUCKET: "adviento",
+
+  // Textos de la portada
+  TITLE: "Calendario de adviento",
+  RECIPIENT: "Para ti, una ventana cada día",
+
+  // Zona horaria en la que escribes las fechas de apertura
+  TIMEZONE: "America/Bogota",
+  TZ_OFFSET: "-05:00",
+  YEAR: 2026
+};

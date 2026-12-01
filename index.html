@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Calendario de adviento</title>
+<meta name="theme-color" content="#1a0f2e">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600&family=Gloock&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion, tender: a gift that unfolds one day at a time
+   IDEA a lit advent house: a red gabled cottage whose 25 shuttered windows each hide that day's surprise
+   PICTURE the house on a snowy hill at night; ready windows glow gold, opened ones show the photo inside
+   COLOUR plum night sky, berry-red house, pine shutters with snow-white frames, gold window light
+   TYPE Gloock for numerals and titles + Figtree for text
+   LAYOUT title and countdown across the top, house centred on its hill beneath, sized to fit one screen; phone: same stack, house fills the width */
+:root{--sky:#1a0f2e;--sky2:#4b1a3c;--snow:#f7f1ea;--house:#9b1d2e;--house2:#741424;--roof:#4e0d19;--pine:#1f5240;--pine2:#163d30;--gold:#f5c451;--ink:#2a1418;--berry:#8c1a2b;--muted:#e3c9d1;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--sky);color:var(--snow);font:16px/1.55 Figtree,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit}
+.night{position:relative;overflow:hidden;background:linear-gradient(180deg,var(--sky) 0%,#2c1438 55%,var(--sky2) 100%)}
+.sky,#snow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.sky{z-index:0}
+#snow{z-index:1}
+.top{position:relative;z-index:3;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px 28px;padding:clamp(20px,3.4vw,40px) max(5vw,16px,env(safe-area-inset-right)) 10px max(5vw,16px,env(safe-area-inset-left))}
+h1{font:400 clamp(32px,4.6vw,50px)/1.05 Gloock,Georgia,serif;letter-spacing:-.02em;margin:0;text-wrap:balance}
+.who{margin:6px 0 0;color:var(--muted);font-size:17px}
+.status{margin:0;text-align:right;max-width:30em;font-size:16px}
+.status b{color:var(--gold);font-weight:600;white-space:nowrap}
+.status .sub{display:block;color:var(--muted)}
+.retry{margin-top:8px;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--gold);background:transparent;color:var(--gold);cursor:pointer}
+.stage{position:relative;z-index:2;display:grid;justify-items:center;padding:6px 16px 0}
+.house{container-type:inline-size;width:min(100%,560px,calc((100svh - 170px)*.68));min-width:min(100%,300px);margin-bottom:clamp(34px,4.6vw,64px)}
+.roof{display:block;width:108%;margin:0 -4% -1px;height:auto;overflow:visible}
+.facade{background:var(--house) repeating-linear-gradient(90deg,transparent 0 6.2cqi,rgba(0,0,0,.08) 6.2cqi 6.6cqi);padding:4.2cqi 4.4cqi 5.2cqi;border-inline:1.4cqi solid var(--house2)}
+.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4.8cqi 3.6cqi}
+.plinth{height:4.6cqi;background:var(--roof);border-radius:0 0 3px 3px;position:relative}
+.plinth::after{content:"";position:absolute;left:-3%;right:-3%;top:-1.8cqi;height:2.6cqi;background:var(--snow);border-radius:99px}
+.win{position:relative;aspect-ratio:10/11;padding:0;border:0;background:none;cursor:pointer;perspective:520px;border-radius:var(--r);--r:1.2cqi}
+.win.s-a{--r:50% 50% 1.2cqi 1.2cqi/36% 36% 1.2cqi 1.2cqi}
+.win.s-o{--r:50%;aspect-ratio:1;align-self:center}
+.win:not(.s-o)::after{content:"";position:absolute;left:-9%;right:-9%;bottom:-1.9cqi;height:1.5cqi;background:var(--snow);border-radius:1px}
+.glass{position:absolute;inset:0;border-radius:var(--r);overflow:hidden;background:radial-gradient(circle at 50% 38%,#fff1c4,#f3b64c 55%,#b75a2a);box-shadow:0 0 0 .8cqi var(--snow)}
+.glass img{width:100%;height:100%;object-fit:cover;display:block}
+.glass svg{position:absolute;inset:22%;width:56%;height:56%}
+.tag{position:absolute;left:6%;top:6%;min-width:24px;padding:0 6px;border-radius:99px;background:rgba(26,15,46,.78);color:var(--snow);font:600 13px/20px Figtree,sans-serif;text-align:center}
+.s-o .tag{left:50%;top:auto;bottom:8%;transform:translateX(-50%)}
+.shutter{position:absolute;inset:0;transform-origin:0 50%;transform-style:preserve-3d;transition:transform .95s cubic-bezier(.3,.75,.2,1)}
+.f,.b{position:absolute;inset:0;border-radius:var(--r);backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.f{display:grid;place-items:center;background:var(--pine);box-shadow:0 0 0 .8cqi var(--snow),inset 0 0 0 1.3cqi var(--pine2),inset 0 0 0 1.7cqi rgba(255,255,255,.14)}
+.b{background:var(--pine2);transform:rotateY(180deg)}
+.n{font:400 clamp(17px,5.6cqi,32px)/1 Gloock,Georgia,serif;color:var(--snow);letter-spacing:-.02em}
+.win.locked .f{background:#1a4637}
+.win.locked .n{opacity:.72}
+.win.ready .f{box-shadow:0 0 0 .8cqi var(--snow),0 0 0 calc(.8cqi + 2px) var(--gold),0 0 3cqi .6cqi rgba(245,196,81,.6),inset 0 0 0 1.3cqi var(--pine2)}
+.win.ready .n{color:var(--gold)}
+.win.ready .shutter{animation:breathe 2.6s ease-in-out infinite}
+.win.open .shutter{transform:rotateY(-100deg);animation:none}
+.win:focus-visible{outline:3px solid var(--gold);outline-offset:5px}
+.win.shake .shutter{animation:shake .42s}
+@keyframes breathe{50%{transform:rotateY(-9deg)}}
+@keyframes shake{20%,60%{transform:rotateY(-7deg)}40%,80%{transform:rotateY(3deg)}}
+.hills{position:absolute;left:0;bottom:0;width:100%;height:clamp(88px,13vw,180px);z-index:1}
+.ground{background:var(--snow);color:var(--ink);padding:14px max(5vw,16px) calc(26px + env(safe-area-inset-bottom));font-size:15px;text-align:center}
+.ground p{margin:0 auto;max-width:44em}
+.ground a{color:var(--berry);font-weight:600}
+.modal{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:16px;background:rgba(18,8,26,.74);animation:fade .25s ease-out}
+[hidden]{display:none!important}
+.sheet{position:relative;width:min(940px,100%);max-height:calc(100svh - 32px);overflow:auto;overscroll-behavior:contain;background:var(--snow);color:var(--ink);border-radius:16px;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}
+.sheet.nomedia{grid-template-columns:1fr;width:min(560px,100%)}
+.media{padding:clamp(18px,3vw,34px);background:#eadfd3;display:grid;align-content:center}
+.sheet.nomedia .media{display:none}
+.pol{background:#fff;padding:12px 12px 8px;box-shadow:0 1px 2px rgba(42,20,24,.14),0 14px 26px -16px rgba(42,20,24,.5);transform:rotate(-1.2deg)}
+.track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+.track::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:center;aspect-ratio:4/5;position:relative;overflow:hidden;background:#2a1418;max-height:62svh}
+.slide .bg{position:absolute;inset:-12%;width:124%;height:124%;object-fit:cover;filter:blur(22px);opacity:.55}
+.slide .fg,.slide video{position:relative;width:100%;height:100%;object-fit:contain;display:block}
+.cap{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding-top:6px}
+.cap .d{font:400 19px/1.1 Gloock,Georgia,serif;color:var(--ink)}
+.pager{display:flex;align-items:center;gap:2px;color:#6b4b52;font-size:14px;white-space:nowrap}
+.ib{width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;color:var(--berry);cursor:pointer}
+.ib:hover{background:rgba(140,26,43,.08)}
+.ib:disabled{opacity:.3;cursor:default;background:transparent}
+.ib:focus-visible,.btn:focus-visible,.nav button:focus-visible,.x:focus-visible{outline:3px solid var(--berry);outline-offset:2px}
+.ib svg,.x svg,.nav svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.txt{padding:clamp(24px,3.6vw,44px) clamp(20px,3.4vw,40px) 20px;display:flex;flex-direction:column;gap:14px}
+.when{margin:0;color:#7a5a61;font-size:15px}
+.txt h2{margin:0;font:400 clamp(30px,3.8vw,42px)/1.05 Gloock,Georgia,serif;letter-spacing:-.02em;color:var(--berry);text-wrap:balance;padding-right:36px}
+.msg{margin:0;font-size:17px;white-space:pre-line;max-width:34em}
+.btn{align-self:flex-start;display:inline-flex;align-items:center;min-height:46px;padding:0 22px;border-radius:999px;background:var(--berry);color:#fff;text-decoration:none;font-weight:600}
+.btn[hidden]{display:none}
+.nav{margin-top:auto;padding-top:14px;display:flex;justify-content:space-between;gap:8px;border-top:1px solid #e2d3c6}
+.nav button{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 10px;border:0;background:none;color:var(--berry);font-weight:600;cursor:pointer;border-radius:8px}
+.nav button:disabled{visibility:hidden}
+.x{position:absolute;top:10px;right:10px;z-index:2;width:44px;height:44px;border-radius:50%;border:0;background:rgba(247,241,234,.92);color:var(--ink);display:grid;place-items:center;cursor:pointer}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));z-index:30;transform:translate(-50%,20px);max-width:calc(100% - 32px);width:max-content;padding:12px 18px;border-radius:12px;background:var(--snow);color:var(--ink);font-size:15px;box-shadow:0 8px 24px -10px rgba(0,0,0,.6);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@keyframes fade{from{opacity:0}}
+@media (max-width:720px){
+  .modal{padding:0;place-items:end stretch}
+  .sheet,.sheet.nomedia{grid-template-columns:1fr;width:100%;max-height:94svh;border-radius:18px 18px 0 0}
+  .media{padding:18px 18px 8px}
+  .slide{max-height:56svh}
+  .txt{padding:16px 20px calc(16px + env(safe-area-inset-bottom))}
+}
+@media (max-width:600px){
+  .status{text-align:left}
+}
+@media (prefers-reduced-motion:reduce){
+  .shutter{transition-duration:.01s}
+  .win.ready .shutter{animation:none}
+  .modal{animation:none}
+}
+</style>
+</head>
+<body>
+<div class="night">
+  <svg class="sky" id="sky" aria-hidden="true"></svg>
+  <canvas id="snow" aria-hidden="true"></canvas>
+  <header class="top">
+    <div>
+      <h1 id="title">Calendario de adviento</h1>
+      <p class="who" id="who"></p>
+    </div>
+    <p class="status" id="status" aria-live="polite">Encendiendo las luces…</p>
+  </header>
+  <main class="stage">
+    <div class="house">
+      <svg class="roof" viewBox="0 0 640 170" aria-hidden="true">
+        <rect x="470" y="22" width="44" height="80" fill="#741424"/>
+        <rect x="462" y="14" width="60" height="14" rx="3" fill="#4e0d19"/>
+        <path d="M462 16q8-10 16-4 8-9 18-3 10-8 20 0 6 0 6 6H462z" fill="#f7f1ea"/>
+        <polygon points="0,168 320,10 640,168" fill="#4e0d19"/>
+        <polygon points="40,170 320,34 600,170" fill="#8a1a2a"/>
+        <path d="M-4 166 L320 6 L644 166" fill="none" stroke="#f7f1ea" stroke-width="12" stroke-linejoin="round" stroke-linecap="round"/>
+        <path d="M60 140q4 12 8 0M150 96q4 14 8 0M236 54q4 10 8 0M394 50q4 12 8 0M486 96q4 10 8 0M574 136q4 14 8 0" fill="#f7f1ea"/>
+        <g id="bulbs"></g>
+        <circle cx="320" cy="108" r="34" fill="#f7f1ea"/>
+        <circle cx="320" cy="108" r="28" fill="#f5c451"/>
+        <path d="M320 88l5.6 12.4 13.4 1.4-10 9.2 2.8 13.2L320 117.6l-11.8 6.6 2.8-13.2-10-9.2 13.4-1.4z" fill="#fff6d8"/>
+      </svg>
+      <div class="facade"><div class="grid" id="grid"></div></div>
+      <div class="plinth"></div>
+    </div>
+  </main>
+  <svg class="hills" viewBox="0 0 1440 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <path d="M0 120 Q180 70 360 104 T600 96 Q720 92 840 96 T1100 100 Q1280 66 1440 112 V200 H0Z" fill="#e9dfe3"/>
+    <g fill="#1f5240">
+      <path d="M170 112 l34-86 34 86z M186 70 l18-46 18 46z"/><path d="M262 110 l26-66 26 66z"/>
+      <path d="M1150 108 l30-78 30 78z M1164 70 l16-42 16 42z"/><path d="M1236 116 l24-60 24 60z"/>
+    </g>
+    <path d="M0 140 Q240 104 520 116 T900 114 Q1180 100 1440 136 V200 H0Z" fill="#f7f1ea"/>
+  </svg>
+</div>
+<footer class="ground"><p id="foot">Vuelve cada día: se enciende una ventana nueva.</p></footer>
+
+<div class="modal" id="modal" hidden>
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <button class="x" id="mClose" type="button" aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <div class="media">
+      <div class="pol">
+        <div class="track" id="track"></div>
+        <div class="cap">
+          <span class="d" id="mDate"></span>
+          <span class="pager" id="pager">
+            <button class="ib" id="sPrev" type="button" aria-label="Foto anterior"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+            <span id="sCount"></span>
+            <button class="ib" id="sNext" type="button" aria-label="Foto siguiente"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+          </span>
+        </div>
+      </div>
+    </div>
+    <div class="txt">
+      <p class="when" id="mWhen"></p>
+      <h2 id="mTitle"></h2>
+      <p class="msg" id="mMsg"></p>
+      <a class="btn" id="mLink" href="#" target="_blank" rel="noopener noreferrer" hidden></a>
+      <div class="nav">
+        <button id="dPrev" type="button"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span></span></button>
+        <button id="dNext" type="button"><span></span><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="config.js"></script>
+<script src="common.js"></script>
+<script>
+{
+  const A = window.Adviento;
+  const C = A.C;
+  const $ = (id) => document.getElementById(id);
+  const RM = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // Orden de las ventanas en la fachada (la 25 en el centro, como el corazón de la casa)
+  const ORDER = [7, 18, 3, 22, 11, 14, 1, 20, 9, 16, 4, 23, 25, 12, 6, 19, 10, 15, 2, 21, 13, 5, 24, 17, 8];
+  const shapeAt = (i) => (i < 5 || i === 6 || i === 8 || i === 22 ? "a" : i === 12 ? "o" : "r");
+  const OPEN_KEY = "adviento-abiertas";
+  const opened = new Set(A.store.get(OPEN_KEY, []));
+  let byDay = {};
+  let lastLoad = 0, loading = false, current = null, lastBtn = null;
+
+  document.title = C.TITLE || "Calendario de adviento";
+  $("title").textContent = C.TITLE || "Calendario de adviento";
+  $("who").textContent = C.RECIPIENT || "";
+  if (A.DEMO) {
+    $("foot").innerHTML = 'Vista de demostración: el contenido es de ejemplo y las fechas están corridas para que veas ventanas abiertas. Edita los días en el <a href="admin.html">panel de admin</a>.';
+  }
+
+  // ---------- Casa ----------
+  $("grid").innerHTML = ORDER.map((d, i) =>
+    `<button class="win s-${shapeAt(i)}" type="button" data-day="${d}" aria-label="Ventana ${d}"><span class="glass"></span><span class="shutter"><span class="f"><span class="n">${d}</span></span><span class="b"></span></span></button>`
+  ).join("");
+  const wins = {};
+  document.querySelectorAll(".win").forEach((b) => (wins[b.dataset.day] = b));
+
+  // Luces del alero
+  {
+    const cols = ["#f5c451", "#f7f1ea", "#e4574f", "#7fc8a9"];
+    let s = "";
+    for (let i = 0, k = 0; i <= 12; i++) {
+      const t = i / 12;
+      [[14 + 300 * t, 158 - 146 * t], [626 - 300 * t, 158 - 146 * t]].forEach(([x, y], side) => {
+        if (side && i === 12) return;
+        s += `<circle cx="${x.toFixed(1)}" cy="${(y + 9).toFixed(1)}" r="5" fill="${cols[k++ % 4]}"/>`;
+      });
+    }
+    $("bulbs").innerHTML = s;
+  }
+
+  // Cielo: estrellas y luna dibujadas al tamaño real
+  {
+    const sky = $("sky");
+    const drawSky = () => {
+      const W = sky.clientWidth, H = sky.clientHeight;
+      if (!W || !H) return;
+      let seed = 4242, s = "";
+      const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+      const n = Math.round(Math.min(110, W / 12));
+      for (let i = 0; i < n; i++) {
+        const x = rnd() * W, y = rnd() * H * 0.62, r = 0.6 + rnd() * 1.4;
+        s += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="#fff6d8" opacity="${(0.35 + rnd() * 0.6).toFixed(2)}"/>`;
+      }
+      const mr = Math.max(18, Math.min(40, W * 0.03)), mx = W * 0.86, my = Math.min(H * 0.3, 190);
+      s += `<circle cx="${mx}" cy="${my}" r="${mr * 2.4}" fill="#f5c451" opacity=".08"/><circle cx="${mx}" cy="${my}" r="${mr}" fill="#fbe9b7"/><circle cx="${mx + mr * 0.42}" cy="${my - mr * 0.22}" r="${mr * 0.86}" fill="#2a1336"/>`;
+      sky.setAttribute("viewBox", `0 0 ${W} ${H}`);
+      sky.innerHTML = s;
+    };
+    const skyRO = new ResizeObserver(drawSky);
+    skyRO.observe(sky);
+  }
+
+  // Nieve suave
+  if (!RM) {
+    const cv = $("snow"), ctx = cv.getContext("2d");
+    let flakes = [], W = 0, H = 0, raf = 0;
+    const size = () => {
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      W = cv.clientWidth; H = cv.clientHeight;
+      cv.width = W * dpr; cv.height = H * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const n = Math.round(Math.min(70, W / 18));
+      flakes = Array.from({ length: n }, () => ({ x: Math.random() * W, y: Math.random() * H, r: 0.8 + Math.random() * 2.2, v: 0.25 + Math.random() * 0.6, p: Math.random() * 6.28 }));
+    };
+    const tick = () => {
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = "rgba(255,255,255,.75)";
+      for (const f of flakes) {
+        f.y += f.v; f.p += 0.012; f.x += Math.sin(f.p) * 0.35;
+        if (f.y > H + 4) { f.y = -4; f.x = Math.random() * W; }
+        ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 6.283); ctx.fill();
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    const snowRO = new ResizeObserver(size);
+    snowRO.observe(cv);
+    size(); tick();
+    document.addEventListener("visibilitychange", () => { cancelAnimationFrame(raf); if (!document.hidden) tick(); });
+  }
+
+  // ---------- Estado de cada ventana ----------
+  const ICON_STAR = '<svg viewBox="0 0 24 24"><path d="M12 2.5l2.8 6.2 6.7.7-5 4.6 1.4 6.6L12 17.3l-5.9 3.3 1.4-6.6-5-4.6 6.7-.7z" fill="#fff6d8"/></svg>';
+  const ICON_PLAY = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="rgba(26,15,46,.7)"/><path d="M10 8l6 4-6 4z" fill="#fff6d8"/></svg>';
+  const stateOf = (d) => { const r = byDay[d]; return !r ? "loading" : !r.is_open ? "locked" : opened.has(d) ? "open" : "ready"; };
+  function fillGlass(btn, r) {
+    const first = r.images[0] || "";
+    const key = first || "none";
+    const glass = btn.querySelector(".glass");
+    if (glass.dataset.k === key) return;
+    glass.dataset.k = key;
+    let inner;
+    if (!first) inner = ICON_STAR;
+    else if (A.isVideo(first)) inner = ICON_PLAY;
+    else inner = `<img src="${A.escapeHtml(A.mediaUrl(first))}" alt="" loading="lazy" decoding="async">`;
+    glass.innerHTML = inner + `<span class="tag">${r.day}</span>`;
+  }
+  function render() {
+    for (let d = 1; d <= 25; d++) {
+      const btn = wins[d], st = stateOf(d), r = byDay[d];
+      btn.classList.toggle("locked", st === "locked");
+      btn.classList.toggle("ready", st === "ready");
+      btn.classList.toggle("open", st === "open");
+      if (r && r.is_open) fillGlass(btn, r);
+      btn.setAttribute("aria-label",
+        st === "locked" ? `Ventana ${d}, se abre el ${A.formatDateTime(r.unlock_at)}` :
+        st === "ready" ? `Ventana ${d}, lista para abrir` :
+        st === "open" ? `Ventana ${d}, abierta: ${r.title || "ver sorpresa"}` : `Ventana ${d}`);
+    }
+    updateStatus();
+  }
+
+  function updateStatus() {
+    const el = $("status");
+    const list = Object.values(byDay);
+    if (!list.length) return;
+    const t = A.now();
+    const next = list.filter((r) => !r.is_open).sort((a, b) => Date.parse(a.unlock_at) - Date.parse(b.unlock_at))[0];
+    const ready = list.filter((r) => r.is_open && !opened.has(r.day)).length;
+    let main;
+    if (!next) main = "Todas las ventanas están abiertas. Feliz Navidad.";
+    else {
+      const ms = Date.parse(next.unlock_at) - t;
+      main = ms > 2 * 86400000
+        ? `La ventana ${next.day} se abre el <b>${A.escapeHtml(A.formatDate(next.unlock_at))}</b>`
+        : `La ventana ${next.day} se abre en <b>${A.escapeHtml(A.formatCountdown(ms))}</b>`;
+      if (ms <= 0 && !loading && Date.now() - lastLoad > 4000) load();
+    }
+    const sub = ready ? `<span class="sub">${ready === 1 ? "Tienes 1 ventana lista para abrir" : `Tienes ${ready} ventanas listas para abrir`}</span>` : "";
+    el.innerHTML = main + sub;
+  }
+
+  async function load() {
+    loading = true;
+    try {
+      const rows = await A.fetchCalendar();
+      byDay = {};
+      rows.forEach((r) => (byDay[r.day] = r));
+      lastLoad = Date.now();
+      render();
+    } catch (e) {
+      if (!Object.keys(byDay).length) {
+        $("status").innerHTML = 'No se pudo cargar el calendario. Revisa tu conexión.<br><button class="retry" type="button" id="retry">Intentar de nuevo</button>';
+        $("retry").addEventListener("click", load);
+      }
+    } finally { loading = false; }
+  }
+
+  // ---------- Interacción ----------
+  let toastT = 0;
+  function toast(msg) {
+    const el = $("toast");
+    el.textContent = msg;
+    el.classList.add("on");
+    clearTimeout(toastT);
+    toastT = setTimeout(() => el.classList.remove("on"), 3200);
+  }
+  $("grid").addEventListener("click", (ev) => {
+    const btn = ev.target.closest(".win");
+    if (!btn) return;
+    const d = +btn.dataset.day, st = stateOf(d), r = byDay[d];
+    if (st === "loading") return;
+    if (st === "locked") {
+      btn.classList.remove("shake"); void btn.offsetWidth; btn.classList.add("shake");
+      const ms = Date.parse(r.unlock_at) - A.now();
+      toast(ms < 2 * 86400000 ? `Todavía no. La ventana ${d} se abre en ${A.formatCountdown(ms)}.` : `Todavía no. La ventana ${d} se abre el ${A.formatDate(r.unlock_at)}.`);
+      return;
+    }
+    lastBtn = btn;
+    if (st === "ready") {
+      opened.add(d);
+      A.store.set(OPEN_KEY, [...opened]);
+      render();
+      setTimeout(() => openModal(d), RM ? 0 : 720);
+    } else openModal(d);
+  });
+  $("grid").addEventListener("animationend", (ev) => { const w = ev.target.closest(".win"); if (w) w.classList.remove("shake"); });
+
+  // ---------- Ventana abierta ----------
+  const track = $("track");
+  const openDays = () => Object.values(byDay).filter((r) => r.is_open).map((r) => r.day).sort((a, b) => a - b);
+  function slideHtml(src) {
+    const url = A.escapeHtml(A.mediaUrl(src));
+    if (A.isVideo(src)) return `<div class="slide"><video src="${url}" controls playsinline preload="metadata"></video></div>`;
+    return `<div class="slide"><img class="bg" src="${url}" alt=""><img class="fg" src="${url}" alt="Foto de la ventana"></div>`;
+  }
+  function openModal(d) {
+    const r = byDay[d];
+    if (!r || !r.is_open) return;
+    current = d;
+    const has = r.images.length > 0;
+    const hasContent = has || r.title || r.message;
+    $("sheet").classList.toggle("nomedia", !has);
+    track.innerHTML = r.images.map(slideHtml).join("");
+    track.scrollLeft = 0;
+    $("mDate").textContent = A.formatDate(r.unlock_at);
+    $("pager").hidden = r.images.length < 2;
+    updateCount();
+    $("mWhen").textContent = has ? `Ventana ${d}` : `Ventana ${d}, ${A.formatDate(r.unlock_at)}`;
+    $("mTitle").textContent = r.title || (hasContent ? `Ventana ${d}` : "Ya casi");
+    $("mMsg").textContent = hasContent ? r.message : "Esta ventana ya se abrió, pero su sorpresa todavía viene en camino. Vuelve en un rato.";
+    const link = A.safeLink(r.link_url);
+    $("mLink").hidden = !link;
+    if (link) { $("mLink").href = link; $("mLink").textContent = r.link_label || "Abrir enlace"; }
+    const days = openDays(), i = days.indexOf(d);
+    const prev = days[i - 1], next = days[i + 1];
+    $("dPrev").disabled = !prev; $("dNext").disabled = !next;
+    $("dPrev").querySelector("span").textContent = prev ? `Ventana ${prev}` : "";
+    $("dNext").querySelector("span").textContent = next ? `Ventana ${next}` : "";
+    $("dPrev").dataset.d = prev || ""; $("dNext").dataset.d = next || "";
+    const m = $("modal");
+    if (m.hidden) {
+      m.hidden = false;
+      document.body.style.overflow = "hidden";
+      $("mClose").focus();
+    }
+    $("sheet").scrollTop = 0;
+  }
+  function closeModal() {
+    track.querySelectorAll("video").forEach((v) => v.pause());
+    $("modal").hidden = true;
+    document.body.style.overflow = "";
+    current = null;
+    if (lastBtn) lastBtn.focus();
+  }
+  function slideIndex() { return track.clientWidth ? Math.round(track.scrollLeft / track.clientWidth) : 0; }
+  function updateCount() {
+    const n = track.children.length, i = slideIndex();
+    $("sCount").textContent = n > 1 ? `${i + 1} de ${n}` : "";
+    $("sPrev").disabled = i <= 0; $("sNext").disabled = i >= n - 1;
+  }
+  function go(k) {
+    const n = track.children.length;
+    const i = Math.max(0, Math.min(n - 1, slideIndex() + k));
+    track.querySelectorAll("video").forEach((v) => v.pause());
+    track.scrollTo({ left: i * track.clientWidth, behavior: RM ? "auto" : "smooth" });
+  }
+  let scT = 0;
+  track.addEventListener("scroll", () => { clearTimeout(scT); scT = setTimeout(updateCount, 60); }, { passive: true });
+  $("sPrev").addEventListener("click", () => go(-1));
+  $("sNext").addEventListener("click", () => go(1));
+  $("dPrev").addEventListener("click", (e) => { const d = +e.currentTarget.dataset.d; if (d) { lastBtn = wins[d]; openModal(d); } });
+  $("dNext").addEventListener("click", (e) => { const d = +e.currentTarget.dataset.d; if (d) { lastBtn = wins[d]; openModal(d); } });
+  $("mClose").addEventListener("click", closeModal);
+  $("modal").addEventListener("click", (e) => { if (e.target === e.currentTarget) closeModal(); });
+  document.addEventListener("keydown", (e) => {
+    if ($("modal").hidden) return;
+    if (e.key === "Escape") closeModal();
+    else if (e.key === "ArrowRight" && track.children.length > 1) go(1);
+    else if (e.key === "ArrowLeft" && track.children.length > 1) go(-1);
+  });
+
+  // ---------- Arranque ----------
+  setInterval(updateStatus, 1000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && Date.now() - lastLoad > 30000) load(); });
+  load();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Panel del calendario</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600&family=Gloock&display=swap" rel="stylesheet">
+<style>
+/* VOICE work tool, calm: the backstage of the advent house
+   IDEA a workbench of 25 window cards, one per day, mirroring the house's windows
+   PICTURE the strip of 25 numbered window chips showing what is filled and what is open
+   COLOUR white desk, plum night band on top, berry for actions, pine for locked, gold for open
+   TYPE Gloock for headings and numerals + Figtree for forms
+   LAYOUT night band with title and actions, summary + window strip, then a grid of day cards (1 column on phone) */
+:root{--sky:#1a0f2e;--snow:#f7f1ea;--ink:#2a1418;--soft:#6f5a5f;--line:#e7dcd3;--card:#fffdfb;--berry:#8c1a2b;--pine:#1f5240;--gold:#f5c451;--bg:#ffffff;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2{font-family:Gloock,Georgia,serif;font-weight:400;letter-spacing:-.02em;margin:0}
+button,input,textarea{font:inherit;color:inherit}
+.bar{background:var(--sky);color:var(--snow);padding:22px max(5vw,16px);display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center;justify-content:space-between}
+.bar h1{font-size:clamp(30px,4vw,40px);line-height:1.05}
+.bar p{margin:4px 0 0;color:#e3c9d1;font-size:15px}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.acts a,.acts button{min-height:44px;display:inline-flex;align-items:center;padding:0 16px;border-radius:999px;border:1px solid rgba(247,241,234,.4);background:transparent;color:var(--snow);text-decoration:none;cursor:pointer;font-weight:600;font-size:15px}
+.acts a:hover,.acts button:hover{background:rgba(247,241,234,.1)}
+.acts [hidden],[hidden]{display:none!important}
+.wrap{max-width:1240px;margin:0 auto;padding:24px max(5vw,16px) 64px}
+.note{margin:0 0 20px;padding:12px 16px;border-radius:10px;background:#fff4d6;border:1px solid #f0d58a;font-size:15px}
+.box{max-width:420px;margin:40px auto;padding:28px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.box h2{font-size:32px;line-height:1.05;margin-bottom:6px}
+.box p{color:var(--soft);margin:0 0 18px}
+.box code{background:#f3ece6;padding:2px 6px;border-radius:5px;font-size:14px;overflow-wrap:anywhere}
+.fld{display:grid;gap:6px;margin-bottom:14px}
+.fld>span{font-weight:600;font-size:15px}
+.fld input,.fld textarea{width:100%;font-size:16px;padding:10px 12px;border:1px solid #d6c7bb;border-radius:10px;background:#fff;min-height:44px}
+.fld textarea{resize:vertical;min-height:96px;line-height:1.5}
+.fld input:focus,.fld textarea:focus{outline:2px solid var(--berry);outline-offset:1px;border-color:var(--berry)}
+.pri,.sec{min-height:44px;padding:0 18px;border-radius:999px;font-weight:600;cursor:pointer;border:1px solid var(--berry)}
+.pri{background:var(--berry);color:#fff}
+.pri:disabled{background:#cdbdb8;border-color:#cdbdb8;cursor:default}
+.sec{background:#fff;color:var(--berry)}
+.pri:focus-visible,.sec:focus-visible,.mc:focus-visible,.tb button:focus-visible,.add:focus-within{outline:3px solid var(--gold);outline-offset:2px}
+.err{color:#a01c2c;font-size:15px;margin:0}
+.err:empty{display:none}
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:20px 32px;align-items:start;margin-bottom:28px}
+.sum h2{font-size:clamp(30px,3.6vw,40px);line-height:1.05}
+.sum p{margin:8px 0 0;color:var(--soft)}
+.share{display:flex;gap:8px;margin-top:14px}
+.share input{flex:1;min-height:44px;padding:0 12px;border:1px solid #d6c7bb;border-radius:10px;font-size:15px;background:#faf7f4}
+.strip{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.mc{height:46px;display:grid;place-items:center;border-radius:8px;text-decoration:none;font:400 20px/1 Gloock,Georgia,serif;color:var(--snow);background:var(--pine);border:2px solid transparent;position:relative;min-height:40px}
+.mc.empty{background:#fff;color:var(--pine);border:2px dashed #9ab8aa}
+.mc.open{box-shadow:inset 0 -5px 0 var(--gold)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-size:14px;color:var(--soft)}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px;background:var(--pine)}
+.legend i.e{background:#fff;border:2px dashed #9ab8aa}
+.legend i.o{box-shadow:inset 0 -4px 0 var(--gold)}
+.days{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr));gap:18px}
+.day{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:18px 18px 14px;scroll-margin-top:16px}
+.day:target{outline:3px solid var(--gold)}
+.dh{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 12px;margin-bottom:14px}
+.dh h2{font-size:30px;line-height:1.05}
+.chip{font-size:14px;padding:3px 10px;border-radius:999px;background:#e6efe9;color:var(--pine);white-space:nowrap}
+.chip.open{background:#fff1cc;color:#7a5300}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.thumbs:empty{display:none}
+.th{margin:0;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:#2a1418}
+.th img,.th .vid{display:block;width:100%;aspect-ratio:4/5;object-fit:cover}
+.th .vid{display:grid;place-items:center;color:#fff;font-size:14px}
+.tb{display:flex;background:#fff}
+.tb button{flex:1;min-height:40px;border:0;background:#fff;cursor:pointer;color:var(--berry);font-size:14px;font-weight:600;padding:0}
+.tb button:disabled{color:#c9b9b5;cursor:default}
+.tb button.warn{background:#a01c2c;color:#fff}
+.add{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;margin-top:8px;border:2px dashed #d6c7bb;border-radius:10px;color:var(--berry);font-weight:600;cursor:pointer;text-align:center;padding:6px 12px}
+.add:hover{background:#fbf6f2}
+.add input{position:absolute;opacity:0;width:1px;height:1px}
+.add svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round}
+.hint{font-size:14px;color:var(--soft);margin:6px 0 0}
+.prog{font-size:14px;color:var(--pine);margin:6px 0 0;font-weight:600}
+.prog:empty{display:none}
+.two{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:0 12px}
+.df{display:flex;flex-wrap:wrap;align-items:center;gap:8px;border-top:1px solid var(--line);padding-top:12px;margin-top:4px}
+.st{flex:1;font-size:14px;color:var(--soft);min-width:8em}
+.st.dirty{color:#a35d00;font-weight:600}
+details.tools{margin-top:36px;border:1px solid var(--line);border-radius:14px;padding:4px 18px}
+details.tools summary{min-height:48px;display:flex;align-items:center;cursor:pointer;font-weight:600}
+details.tools p{color:var(--soft);margin:4px 0 12px}
+details.tools .row{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}
+.modal{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:16px;background:rgba(18,8,26,.74)}
+.modal[hidden]{display:none}
+.sheet{position:relative;width:min(900px,100%);max-height:calc(100svh - 32px);overflow:auto;background:var(--snow);border-radius:16px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.sheet.nomedia{grid-template-columns:1fr;width:min(540px,100%)}
+.pm{padding:26px;background:#eadfd3}
+.sheet.nomedia .pm{display:none}
+.pol{background:#fff;padding:12px 12px 14px;transform:rotate(-1.2deg);box-shadow:0 14px 26px -16px rgba(42,20,24,.5)}
+.track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:0}
+.slide{flex:0 0 100%;scroll-snap-align:center;aspect-ratio:4/5;position:relative;overflow:hidden;background:#2a1418;max-height:60svh}
+.slide .bg{position:absolute;inset:-12%;width:124%;height:124%;object-fit:cover;filter:blur(22px);opacity:.55}
+.slide .fg,.slide video{position:relative;width:100%;height:100%;object-fit:contain;display:block}
+.pt{padding:36px 30px 26px;display:flex;flex-direction:column;gap:12px}
+.pt .w{margin:0;color:#7a5a61;font-size:15px}
+.pt h2{font-size:clamp(30px,3.6vw,40px);line-height:1.05;color:var(--berry);padding-right:40px}
+.pt .msg{margin:0;font-size:17px;white-space:pre-line}
+.pt a{align-self:flex-start;display:inline-flex;align-items:center;min-height:46px;padding:0 22px;border-radius:999px;background:var(--berry);color:#fff;text-decoration:none;font-weight:600}
+.pt a[hidden]{display:none}
+.pt .tag{margin-top:auto;font-size:14px;color:var(--soft)}
+.x{position:absolute;top:10px;right:10px;z-index:2;width:44px;height:44px;border-radius:50%;border:0;background:rgba(247,241,234,.92);display:grid;place-items:center;cursor:pointer}
+.x svg{width:22px;height:22px;stroke:var(--ink);stroke-width:2.2;stroke-linecap:round;fill:none}
+.toast{position:fixed;left:50%;bottom:20px;z-index:30;transform:translate(-50%,20px);max-width:calc(100% - 32px);width:max-content;padding:12px 18px;border-radius:12px;background:var(--sky);color:var(--snow);font-size:15px;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media (max-width:860px){.top{grid-template-columns:1fr}}
+@media (max-width:720px){.modal{padding:0;place-items:end stretch}.sheet,.sheet.nomedia{grid-template-columns:1fr;width:100%;max-height:94svh;border-radius:18px 18px 0 0}.pm{padding:18px 18px 8px}.pt{padding:18px 20px 22px}}
+@media (max-width:600px){.two{grid-template-columns:1fr}.bar{padding-block:18px}}
+</style>
+</head>
+<body>
+<header class="bar">
+  <div>
+    <h1>Panel del calendario</h1>
+    <p id="sub">Edita cada ventana y decide cuándo se abre</p>
+  </div>
+  <nav class="acts" id="acts" hidden>
+    <a href="index.html" target="_blank" rel="noopener">Ver calendario</a>
+    <button type="button" id="logout">Cerrar sesión</button>
+  </nav>
+</header>
+
+<div class="wrap">
+  <p class="note" id="demoNote" hidden>Modo demo: los cambios se guardan solo en este navegador. Para usarlo de verdad, configura Supabase en <code>config.js</code> siguiendo el README.</p>
+
+  <section class="box" id="login" hidden>
+    <h2>Entrar</h2>
+    <p>Solo tú puedes editar el calendario.</p>
+    <form id="loginForm" novalidate>
+      <label class="fld"><span>Correo</span><input type="email" id="email" autocomplete="username" required></label>
+      <label class="fld"><span>Contraseña</span><input type="password" id="pass" autocomplete="current-password" required></label>
+      <p class="err" id="loginErr" role="alert"></p>
+      <button class="pri" type="submit" id="loginBtn" style="width:100%;margin-top:6px">Entrar</button>
+    </form>
+  </section>
+
+  <section class="box" id="denied" hidden>
+    <h2>Sin permiso</h2>
+    <p>Entraste, pero esta cuenta no está registrada como administradora. En Supabase, abre el SQL Editor y ejecuta:</p>
+    <p><code id="deniedSql"></code></p>
+    <button class="sec" type="button" id="deniedOut">Cerrar sesión</button>
+  </section>
+
+  <section class="box" id="failed" hidden>
+    <h2>No cargó</h2>
+    <p id="failMsg"></p>
+    <button class="pri" type="button" id="failRetry">Intentar de nuevo</button>
+  </section>
+
+  <main id="panel" hidden>
+    <div class="top">
+      <div class="sum">
+        <h2 id="sumTitle"></h2>
+        <p id="sumNext"></p>
+        <div class="share">
+          <input id="shareLink" readonly aria-label="Link para compartir">
+          <button class="pri" type="button" id="copy">Copiar link</button>
+        </div>
+      </div>
+      <div>
+        <nav class="strip" id="strip" aria-label="Ir a una ventana"></nav>
+        <div class="legend"><span><i class="e"></i>Sin contenido</span><span><i></i>Con contenido</span><span><i class="o"></i>Ya abierta</span></div>
+      </div>
+    </div>
+    <div class="days" id="days"></div>
+    <details class="tools">
+      <summary>Herramientas</summary>
+      <p>Pone las 25 fechas de apertura en el 1 al 25 de diciembre a las 12:00 a. m. Sirve si cambiaste fechas para probar.</p>
+      <div class="row"><button class="sec" type="button" id="resetDates">Restablecer fechas</button></div>
+      <div id="demoTools" hidden>
+        <p>Borra lo que editaste en la demo y vuelve al contenido de ejemplo.</p>
+        <div class="row"><button class="sec" type="button" id="resetDemo">Restaurar la demo</button></div>
+      </div>
+    </details>
+  </main>
+</div>
+
+<div class="modal" id="modal" hidden>
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="pTitle">
+    <button class="x" type="button" id="pClose" aria-label="Cerrar vista previa"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <div class="pm"><div class="pol"><div class="track" id="pTrack"></div></div></div>
+    <div class="pt">
+      <p class="w" id="pWhen"></p>
+      <h2 id="pTitle"></h2>
+      <p class="msg" id="pMsg"></p>
+      <a id="pLink" href="#" target="_blank" rel="noopener noreferrer" hidden></a>
+      <p class="tag">Vista previa: así se verá al abrir la ventana.</p>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="config.js"></script>
+<script src="common.js"></script>
+<script>
+{
+  const A = window.Adviento;
+  const $ = (id) => document.getElementById(id);
+  const SECTIONS = ["login", "denied", "failed", "panel"];
+  const saved = {};
+  const show = (id) => SECTIONS.forEach((s) => ($(s).hidden = s !== id));
+  let toastT = 0;
+  function toast(msg) {
+    const el = $("toast");
+    el.textContent = msg;
+    el.classList.add("on");
+    clearTimeout(toastT);
+    toastT = setTimeout(() => el.classList.remove("on"), 2600);
+  }
+  const hasContent = (r) => !!(r.title || r.message || r.images.length);
+  const isOpenNow = (r) => Date.parse(r.unlock_at) <= Date.now();
+
+  // ---------- Arranque y sesión ----------
+  async function start() {
+    $("demoNote").hidden = !A.DEMO;
+    $("demoTools").hidden = !A.DEMO;
+    try {
+      const session = await A.getSession();
+      if (!session) { $("acts").hidden = true; show("login"); return; }
+      $("acts").hidden = false;
+      $("logout").hidden = A.DEMO;
+      if (!(await A.isAdmin())) {
+        $("deniedSql").textContent = `insert into public.advent_admins (user_id) select id from auth.users where email = '${session.user?.email || "tu-correo@ejemplo.com"}';`;
+        show("denied");
+        return;
+      }
+      if (session.user?.email) $("sub").textContent = `Sesión: ${session.user.email}`;
+      await loadPanel();
+    } catch (e) {
+      $("failMsg").textContent = e.message || "Revisa tu conexión y los datos de config.js.";
+      show("failed");
+    }
+  }
+  $("failRetry").addEventListener("click", start);
+  $("loginForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const email = $("email").value.trim(), pass = $("pass").value;
+    if (!email || !pass) { $("loginErr").textContent = "Escribe tu correo y tu contraseña."; return; }
+    $("loginBtn").disabled = true; $("loginBtn").textContent = "Entrando…"; $("loginErr").textContent = "";
+    try { await A.signIn(email, pass); $("pass").value = ""; await start(); }
+    catch (err) { $("loginErr").textContent = err.message; }
+    finally { $("loginBtn").disabled = false; $("loginBtn").textContent = "Entrar"; }
+  });
+  const doLogout = async () => { await A.signOut(); $("sub").textContent = "Edita cada ventana y decide cuándo se abre"; start(); };
+  $("logout").addEventListener("click", doLogout);
+  $("deniedOut").addEventListener("click", doLogout);
+
+  // ---------- Panel ----------
+  async function loadPanel() {
+    const rows = await A.fetchAllDays();
+    rows.forEach((r) => (saved[r.day] = r));
+    $("days").innerHTML = rows.map((r) => cardHtml(r.day)).join("");
+    rows.forEach((r) => fillCard(r.day));
+    $("shareLink").value = new URL("./", location.href).href;
+    show("panel");
+    updateSummary();
+    if (location.hash) { const t = document.querySelector(location.hash.replace(/[^#\w-]/g, "")); if (t) t.scrollIntoView(); }
+  }
+  function cardHtml(d) {
+    return `<article class="day" id="dia-${d}" data-day="${d}">
+      <header class="dh"><h2>Ventana ${d}</h2><span class="chip" data-k="chip"></span></header>
+      <label class="fld"><span>Se abre el</span><input type="datetime-local" id="u${d}" data-k="unlock" required></label>
+      <label class="fld"><span>Título</span><input type="text" id="t${d}" data-k="title" maxlength="120" placeholder="Por ejemplo: Un recuerdo"></label>
+      <label class="fld"><span>Mensaje</span><textarea id="m${d}" data-k="message" rows="4" placeholder="Lo que quieras decirle hoy"></textarea></label>
+      <div class="fld"><span>Fotos y videos</span>
+        <div class="thumbs" data-k="thumbs"></div>
+        <label class="add"><input type="file" id="f${d}" data-k="file" accept="image/*,video/*" multiple><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Agregar fotos o videos</label>
+        <p class="hint">Se ven completas en cualquier formato; las verticales 4:5 llenan el marco.</p>
+        <p class="prog" data-k="prog" aria-live="polite"></p>
+      </div>
+      <div class="two">
+        <label class="fld"><span>Enlace (opcional)</span><input type="url" id="l${d}" data-k="link" inputmode="url" placeholder="https://"></label>
+        <label class="fld"><span>Texto del botón</span><input type="text" id="b${d}" data-k="label" maxlength="40" placeholder="Escuchar la canción"></label>
+      </div>
+      <p class="err" data-k="err" role="alert"></p>
+      <footer class="df"><span class="st" data-k="st"></span><button type="button" class="sec" data-act="preview">Vista previa</button><button type="button" class="pri" data-act="save" disabled>Guardar</button></footer>
+    </article>`;
+  }
+  const part = (d, k) => document.querySelector(`#dia-${d} [data-k="${k}"]`);
+  function fillCard(d) {
+    const r = saved[d];
+    part(d, "unlock").value = A.toLocalInput(r.unlock_at);
+    part(d, "title").value = r.title;
+    part(d, "message").value = r.message;
+    part(d, "link").value = r.link_url;
+    part(d, "label").value = r.link_label;
+    renderThumbs(d);
+    refreshCard(d);
+  }
+  function formVals(d) {
+    return {
+      unlock_at: A.fromLocalInput(part(d, "unlock").value),
+      title: part(d, "title").value.trim(),
+      message: part(d, "message").value.replace(/\s+$/, ""),
+      link_url: part(d, "link").value.trim(),
+      link_label: part(d, "label").value.trim()
+    };
+  }
+  function isDirty(d) {
+    const v = formVals(d), r = saved[d];
+    return A.toLocalInput(v.unlock_at || "") !== A.toLocalInput(r.unlock_at) || v.title !== r.title || v.message !== r.message.replace(/\s+$/, "") || v.link_url !== r.link_url || v.link_label !== r.link_label;
+  }
+  function refreshCard(d, note) {
+    const r = saved[d], chip = part(d, "chip"), dirty = isDirty(d);
+    const open = isOpenNow(r);
+    chip.className = "chip" + (open ? " open" : "");
+    chip.textContent = open ? "Ya está abierta" : `Se abre el ${A.formatDateTime(r.unlock_at)}`;
+    const st = part(d, "st");
+    st.classList.toggle("dirty", dirty);
+    st.textContent = dirty ? "Cambios sin guardar" : note || (hasContent(r) ? "Guardado" : "Vacía");
+    document.querySelector(`#dia-${d} [data-act="save"]`).disabled = !dirty;
+  }
+  function renderThumbs(d) {
+    const imgs = saved[d].images;
+    part(d, "thumbs").innerHTML = imgs.map((src, i) => {
+      const media = A.isVideo(src) ? '<div class="vid">Video</div>' : `<img src="${A.escapeHtml(A.mediaUrl(src))}" alt="Foto ${i + 1}" loading="lazy">`;
+      return `<figure class="th">${media}<div class="tb">
+        <button type="button" data-act="left" data-i="${i}" aria-label="Mover antes"${i === 0 ? " disabled" : ""}>‹</button>
+        <button type="button" data-act="del" data-i="${i}">Quitar</button>
+        <button type="button" data-act="right" data-i="${i}" aria-label="Mover después"${i === imgs.length - 1 ? " disabled" : ""}>›</button>
+      </div></figure>`;
+    }).join("");
+  }
+  function updateSummary() {
+    const rows = Object.values(saved);
+    const filled = rows.filter(hasContent).length;
+    $("sumTitle").textContent = `${filled} de 25 ventanas tienen contenido`;
+    const next = rows.filter((r) => !isOpenNow(r)).sort((a, b) => Date.parse(a.unlock_at) - Date.parse(b.unlock_at))[0];
+    const openN = rows.filter(isOpenNow).length;
+    $("sumNext").textContent = next
+      ? `${openN === 1 ? "1 ventana abierta" : `${openN} ventanas abiertas`}. La siguiente es la ${next.day}, que se abre el ${A.formatDateTime(next.unlock_at)}`
+      : "Todas las ventanas están abiertas.";
+    $("strip").innerHTML = rows.sort((a, b) => a.day - b.day).map((r) =>
+      `<a class="mc${hasContent(r) ? "" : " empty"}${isOpenNow(r) ? " open" : ""}" href="#dia-${r.day}" aria-label="Ventana ${r.day}${hasContent(r) ? "" : ", vacía"}">${r.day}</a>`).join("");
+  }
+
+  // ---------- Guardar ----------
+  async function save(d) {
+    const v = formVals(d), err = part(d, "err");
+    err.textContent = "";
+    if (!v.unlock_at) { err.textContent = "Elige la fecha y la hora en que se abre."; return; }
+    if (v.link_url && !/^https:\/\//i.test(v.link_url)) { err.textContent = "El enlace debe empezar por https://"; return; }
+    const btn = document.querySelector(`#dia-${d} [data-act="save"]`);
+    btn.disabled = true; btn.textContent = "Guardando…";
+    try {
+      saved[d] = await A.saveDay(d, v);
+      refreshCard(d, "Guardado");
+      updateSummary();
+      toast(`Ventana ${d} guardada`);
+    } catch (e) { err.textContent = `No se guardó: ${e.message}`; btn.disabled = false; }
+    finally { btn.textContent = "Guardar"; }
+  }
+  async function saveImages(d, images) {
+    saved[d] = { ...saved[d], images: (await A.saveDay(d, { images })).images };
+    renderThumbs(d);
+    refreshCard(d);
+    updateSummary();
+  }
+  async function upload(d, files) {
+    const err = part(d, "err"), prog = part(d, "prog");
+    err.textContent = "";
+    const added = [], problems = [];
+    for (let i = 0; i < files.length; i++) {
+      prog.textContent = files.length > 1 ? `Subiendo ${i + 1} de ${files.length}…` : "Subiendo…";
+      try { added.push(await A.uploadMedia(d, files[i])); }
+      catch (e) { problems.push(e.message); }
+    }
+    if (added.length) {
+      prog.textContent = "Guardando…";
+      try { await saveImages(d, saved[d].images.concat(added)); toast(added.length === 1 ? "Foto agregada" : `${added.length} archivos agregados`); }
+      catch (e) { problems.push(`No se guardó: ${e.message}`); }
+    }
+    prog.textContent = "";
+    err.textContent = problems.join(" ");
+  }
+
+  // ---------- Eventos ----------
+  $("days").addEventListener("input", (e) => { const c = e.target.closest(".day"); if (c && e.target.dataset.k !== "file") refreshCard(+c.dataset.day); });
+  $("days").addEventListener("change", (e) => {
+    if (e.target.dataset.k !== "file") return;
+    const d = +e.target.closest(".day").dataset.day, files = [...e.target.files];
+    e.target.value = "";
+    if (files.length) upload(d, files);
+  });
+  $("days").addEventListener("click", async (e) => {
+    const b = e.target.closest("button[data-act]");
+    if (!b) return;
+    const d = +b.closest(".day").dataset.day, act = b.dataset.act, i = +b.dataset.i;
+    if (act === "save") return save(d);
+    if (act === "preview") return preview(d);
+    const imgs = [...saved[d].images];
+    try {
+      if (act === "left" || act === "right") {
+        const j = act === "left" ? i - 1 : i + 1;
+        [imgs[i], imgs[j]] = [imgs[j], imgs[i]];
+        await saveImages(d, imgs);
+      } else if (act === "del") {
+        if (!b.classList.contains("warn")) {
+          b.classList.add("warn"); b.textContent = "¿Quitar?";
+          setTimeout(() => { if (b.isConnected) { b.classList.remove("warn"); b.textContent = "Quitar"; } }, 3000);
+          return;
+        }
+        const [gone] = imgs.splice(i, 1);
+        await saveImages(d, imgs);
+        A.deleteMedia(gone).catch(() => {});
+        toast("Foto quitada");
+      }
+    } catch (err) { part(d, "err").textContent = err.message; }
+  });
+  $("copy").addEventListener("click", async () => {
+    const v = $("shareLink").value;
+    try { await navigator.clipboard.writeText(v); toast("Link copiado"); }
+    catch (e) { $("shareLink").select(); toast("Selecciónalo y cópialo a mano"); }
+  });
+  let resetArmed = false;
+  $("resetDates").addEventListener("click", async (e) => {
+    const b = e.currentTarget;
+    if (!resetArmed) { resetArmed = true; b.textContent = "Toca otra vez para confirmar"; setTimeout(() => { resetArmed = false; b.textContent = "Restablecer fechas"; }, 4000); return; }
+    resetArmed = false; b.disabled = true; b.textContent = "Restableciendo…";
+    try {
+      for (let d = 1; d <= 25; d++) { saved[d] = await A.saveDay(d, { unlock_at: A.defaultUnlock(d) }); part(d, "unlock").value = A.toLocalInput(saved[d].unlock_at); refreshCard(d); }
+      updateSummary(); toast("Fechas restablecidas");
+    } catch (err) { toast(`No se pudo: ${err.message}`); }
+    finally { b.disabled = false; b.textContent = "Restablecer fechas"; }
+  });
+  $("resetDemo").addEventListener("click", () => { A.resetDemo(); loadPanel(); toast("Demo restaurada"); });
+  window.addEventListener("beforeunload", (e) => {
+    if ($("panel").hidden) return;
+    for (let d = 1; d <= 25; d++) if (saved[d] && isDirty(d)) { e.preventDefault(); e.returnValue = ""; return; }
+  });
+
+  // ---------- Vista previa ----------
+  function preview(d) {
+    const v = formVals(d), imgs = saved[d].images;
+    $("sheet").classList.toggle("nomedia", !imgs.length);
+    $("pTrack").innerHTML = imgs.map((src) => {
+      const u = A.escapeHtml(A.mediaUrl(src));
+      return A.isVideo(src) ? `<div class="slide"><video src="${u}" controls playsinline preload="metadata"></video></div>`
+        : `<div class="slide"><img class="bg" src="${u}" alt=""><img class="fg" src="${u}" alt=""></div>`;
+    }).join("");
+    $("pWhen").textContent = `Ventana ${d}, ${v.unlock_at ? A.formatDate(v.unlock_at) : "sin fecha"}`;
+    $("pTitle").textContent = v.title || `Ventana ${d}`;
+    $("pMsg").textContent = v.message || (imgs.length ? "" : "Todavía no has escrito nada para este día.");
+    const link = A.safeLink(v.link_url);
+    $("pLink").hidden = !link;
+    if (link) { $("pLink").href = link; $("pLink").textContent = v.link_label || "Abrir enlace"; }
+    $("modal").hidden = false;
+    document.body.style.overflow = "hidden";
+    $("pClose").focus();
+  }
+  function closePreview() {
+    $("pTrack").querySelectorAll("video").forEach((x) => x.pause());
+    $("modal").hidden = true;
+    document.body.style.overflow = "";
+  }
+  $("pClose").addEventListener("click", closePreview);
+  $("modal").addEventListener("click", (e) => { if (e.target === e.currentTarget) closePreview(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("modal").hidden) closePreview(); });
+
+  start();
+}
+</script>
+</body>
+</html>
