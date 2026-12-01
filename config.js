@@ -20,8 +20,8 @@ window.ADVIENTO_CONFIG = {
   BUCKET: "adviento",
 
   // Textos de la portada
-  TITLE: "Calendario de adviento",
-  RECIPIENT: "Para ti, una ventana cada día",
+  TITLE: "Jhoismar's 🦈 Christmas Calendar 🎄✨ ",
+  RECIPIENT: "Para ti, una ventana cada día llena de sorpresas que te generen una sonrisa :)",
 
   // Zona horaria en la que escribes las fechas de apertura
   TIMEZONE: "America/Bogota",
