@@ -8,13 +8,13 @@
 
 window.ADVIENTO_CONFIG = {
   // Supabase → botón "Connect" de tu proyecto → Project URL
-  SUPABASE_URL: "",
+  SUPABASE_URL: "https://nnrmckrfgbuxyylcqlwg.supabase.co",
 
   // Supabase → botón "Connect" o Settings → API Keys → Publishable key
   // (empieza por sb_publishable_; en proyectos viejos sirve la "anon" key).
   // Es pública por diseño: la protegen las reglas del SQL.
   // NUNCA pongas aquí la llave secreta (sb_secret_ o service_role).
-  SUPABASE_PUBLISHABLE_KEY: "",
+  SUPABASE_PUBLISHABLE_KEY: "sb_publishable_4tif-2ygCFDKDer2LCHXrw_4TThbUq4",
 
   // Nombre del bucket de Storage (debe coincidir con el SQL)
   BUCKET: "adviento",
